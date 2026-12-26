@@ -1,0 +1,31 @@
+#Core
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+
+#LLM
+google-generativeai>=0.5.0      # GOOGLE_API_KEY ile
+# openai>=1.0.0                 # OPENAI_API_KEY alternatif
+
+#Neo4j
+neo4j>=5.15.0
+
+#LangChain (agent pipeline)
+langchain>=0.1.0
+langchain-core>=0.1.0
+langchain-community>=0.0.20
+langchain-google-genai>=0.0.6
+
+#NLP / SecureBERT
+transformers>=4.37.0
+torch>=2.0.0                    # CPU yeterli
+accelerate>=0.26.0
+
+#Browser (pipeline)
+playwright>=1.41.0
+beautifulsoup4>=4.12.0
+requests>=2.31.0
+
+#Utilities
+pyyaml>=6.0

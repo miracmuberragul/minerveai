@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MinervAI · CTI Platform</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #04070d;
+      --sb: #060b14;
+      --panel: #0a1220;
+      --panel2: #0d1628;
+      --border: #1a2a40;
+      --border2: #243550;
+      --accent: #00d4ff;
+      --green: #00ff88;
+      --orange: #ff6b35;
+      --red: #ff3860;
+      --purple: #a855f7;
+      --yellow: #fbbf24;
+      --dim: #3a5070;
+      --dim2: #506880;
+      --text: #c8daf0;
+      --text2: #7a9ab8;
+      --sw: 200px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sw);
+      min-height: 100vh;
+      background: var(--sb);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .sb-brand {
+      padding: 1rem .9rem .8rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      flex-shrink: 0;
+    }
+
+    .brand-text .name {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .brand-text .name .m {
+      color: var(--text);
+    }
+
+    .brand-text .name .ai {
+      background: linear-gradient(120deg, var(--accent), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text .sub {
+      font-size: .5rem;
+      color: var(--dim2);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .nav-sec {
+      padding: .55rem .75rem .2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .5rem;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .nav-a {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .44rem .75rem;
+      margin: .06rem .4rem;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: .73rem;
+      font-weight: 600;
+      color: var(--dim2);
+      transition: all .15s;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+
+    .nav-a:hover {
+      color: var(--text);
+      background: #ffffff07;
+      border-color: var(--border);
+    }
+
+    .nav-a.active {
+      color: var(--accent);
+      background: #00d4ff0d;
+      border-color: #00d4ff22;
+    }
+
+    .nav-a svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .nb {
+      margin-left: auto;
+      background: #ff386018;
+      border: 1px solid #ff386038;
+      color: var(--red);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .5rem;
+      font-weight: 700;
+    }
+
+    .nb.g {
+      background: #00ff8818;
+      border-color: #00ff8838;
+      color: var(--green);
+    }
+
+    .sb-footer {
+      margin-top: auto;
+      padding: .75rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      flex-shrink: 0;
+    }
+
+    .av {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .58rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .av-info .n {
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .av-info .r {
+      font-size: .55rem;
+      color: var(--dim2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Main */
+    .main {
+      margin-left: var(--sw);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .65rem 1.3rem;
+      background: var(--sb);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .tb-l {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+    }
+
+    .tb-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+      background: #00ff8810;
+      border: 1px solid #00ff8828;
+      border-radius: 20px;
+      padding: .16rem .6rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .58rem;
+      color: var(--green);
+    }
+
+    .ldot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 5px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .25
+      }
+    }
+
+    .tb-r {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+    }
+
+    .tb-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: .28rem .7rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .61rem;
+      color: var(--dim2);
+      cursor: pointer;
+      transition: all .15s;
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+    }
+
+    .tb-btn:hover {
+      color: var(--text);
+      border-color: var(--border2);
+    }
+
+    .tb-btn.notif {
+      position: relative;
+    }
+
+    .ndot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 1.5px solid var(--sb);
+    }
+
+    /* Pages */
+    .page {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    .content {
+      padding: .9rem 1.3rem;
+      flex: 1;
+    }
+
+    /* Stat cards */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: .6rem;
+      margin-bottom: .8rem;
+    }
+
+    .sc {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .75rem .85rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform .15s, border-color .2s;
+    }
+
+    .sc:hover {
+      transform: translateY(-1px);
+      border-color: var(--border2);
+    }
+
+    .sc::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+    }
+
+    .sc.c1::before {
+      background: var(--accent);
+    }
+
+    .sc.c2::before {
+      background: var(--red);
+    }
+
+    .sc.c3::before {
+      background: var(--purple);
+    }
+
+    .sc.c4::before {
+      background: var(--orange);
+    }
+
+    .sc.c5::before {
+      background: var(--red);
+    }
+
+    .sc.c6::before {
+      background: var(--green);
+    }
+
+    .sc-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: .4rem;
+    }
+
+    .sc.c1 .sc-icon {
+      background: #00d4ff13;
+    }
+
+    .sc.c2 .sc-icon {
+      background: #ff386013;
+    }
+
+    .sc.c3 .sc-icon {
+      background: #a855f713;
+    }
+
+    .sc.c4 .sc-icon {
+      background: #ff6b3513;
+    }
+
+    .sc.c5 .sc-icon {
+      background: #ff386013;
+    }
+
+    .sc.c6 .sc-icon {
+      background: #00ff8813;
+    }
+
+    .sc-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .52rem;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--dim2);
+      margin-bottom: .22rem;
+    }
+
+    .sc-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: .18rem;
+    }
+
+    .sc.c1 .sc-val {
+      color: var(--accent);
+    }
+
+    .sc.c2 .sc-val {
+      color: var(--red);
+    }
+
+    .sc.c3 .sc-val {
+      color: var(--purple);
+    }
+
+    .sc.c4 .sc-val {
+      color: var(--orange);
+    }
+
+    .sc.c5 .sc-val {
+      color: var(--red);
+    }
+
+    .sc.c6 .sc-val {
+      color: var(--green);
+    }
+
+    .sc-sub {
+      font-size: .58rem;
+      color: var(--dim2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .up {
+      color: var(--green);
+    }
+
+    /* Grid layouts */
+    .g4 {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr .82fr .82fr;
+      gap: .65rem;
+      margin-bottom: .65rem;
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr .9fr;
+      gap: .65rem;
+      margin-bottom: .65rem;
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .65rem;
+      margin-bottom: .65rem;
+    }
+
+    /* Panel */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .85rem .95rem;
+      overflow: hidden;
+    }
+
+    .ph {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: .75rem;
+    }
+
+    .pt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .58rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+    }
+
+    .pt svg {
+      width: 11px;
+      height: 11px;
+      opacity: .7;
+    }
+
+    .badge {
+      background: #00d4ff0e;
+      border: 1px solid #00d4ff25;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: .54rem;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+    }
+
+    .vl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .56rem;
+      color: var(--accent);
+      cursor: pointer;
+      opacity: .75;
+      transition: opacity .15s;
+    }
+
+    .vl:hover {
+      opacity: 1;
+    }
+
+    /* Trend */
+    #trend-svg {
+      width: 100%;
+      height: 145px;
+    }
+
+    .leg {
+      display: flex;
+      gap: .7rem;
+      margin-top: .35rem;
+      flex-wrap: wrap;
+    }
+
+    .leg-i {
+      display: flex;
+      align-items: center;
+      gap: .28rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .54rem;
+      color: var(--dim2);
+    }
+
+    .leg-d {
+      width: 10px;
+      height: 2px;
+      border-radius: 2px;
+    }
+
+    /* Heatmap */
+    .hm-leg {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      margin-top: .4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .54rem;
+      color: var(--dim2);
+    }
+
+    .hm-bar {
+      width: 60px;
+      height: 5px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #0d2a1a, #00ff88);
+    }
+
+    /* Campaign items */
+    .camp-item {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .44rem .42rem;
+      margin: 0 -.42rem;
+      border-radius: 6px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+
+    .camp-item:last-child {
+      border-bottom: none;
+    }
+
+    .camp-item:hover {
+      background: #ffffff05;
+    }
+
+    .camp-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .9rem;
+      flex-shrink: 0;
+    }
+
+    .camp-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .camp-name {
+      font-size: .74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .camp-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .54rem;
+      color: var(--dim2);
+      margin-top: .08rem;
+    }
+
+    /* Alert items */
+    .al-item {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .44rem .42rem;
+      margin: 0 -.42rem;
+      border-radius: 6px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+
+    .al-item:last-child {
+      border-bottom: none;
+    }
+
+    .al-item:hover {
+      background: #ffffff05;
+    }
+
+    .risk-b {
+      padding: .14rem .38rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .51rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: #ff386016;
+      border: 1px solid #ff386038;
+      color: var(--red);
+    }
+
+    .risk-b.crit {
+      background: #ff386025;
+      color: var(--red);
+    }
+
+    .risk-b.med {
+      background: #ff6b3518;
+      border-color: #ff6b3538;
+      color: var(--orange);
+    }
+
+    .al-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .al-val {
+      font-size: .7rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .al-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .53rem;
+      color: var(--dim2);
+    }
+
+    .al-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .55rem;
+      color: var(--text2);
+      text-align: right;
+      flex-shrink: 0;
+      line-height: 1.4;
+    }
+
+    .al-score b {
+      color: var(--red);
+      display: block;
+      font-size: .7rem;
+    }
+
+    /* World map */
+    #map-svg {
+      width: 100%;
+      height: 200px;
+      background: #030810;
+      border-radius: 7px;
+    }
+
+    .country-path {
+      fill: #0d1828;
+      stroke: #162038;
+      stroke-width: .3;
+    }
+
+    .ioc-dot {
+      cursor: pointer;
+      transition: r .15s;
+    }
+
+    .ioc-dot:hover {
+      filter: brightness(1.6);
+    }
+
+    .map-tt {
+      position: absolute;
+      background: #0b1425;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: .35rem .6rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .57rem;
+      color: var(--text);
+      pointer-events: none;
+      display: none;
+      z-index: 999;
+    }
+
+    .map-wrap {
+      position: relative;
+    }
+
+    /* IoC table */
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .tbl th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .52rem;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--dim);
+      padding: .32rem .42rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tbl td {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem;
+      padding: .36rem .42rem;
+      border-bottom: 1px solid #0d1828;
+      color: var(--text2);
+    }
+
+    .tbl tr:hover td {
+      background: #ffffff03;
+    }
+
+    .tbl .iv {
+      color: var(--text);
+      font-weight: 500;
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tb2 {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: .51rem;
+      font-weight: 700;
+    }
+
+    .tb2.ip {
+      background: #00d4ff10;
+      color: var(--accent);
+      border: 1px solid #00d4ff20;
+    }
+
+    .tb2.domain {
+      background: #a855f710;
+      color: var(--purple);
+      border: 1px solid #a855f720;
+    }
+
+    .tb2.hash {
+      background: #ff6b3510;
+      color: var(--orange);
+      border: 1px solid #ff6b3520;
+    }
+
+    .tb2.url {
+      background: #fbbf2410;
+      color: var(--yellow);
+      border: 1px solid #fbbf2420;
+    }
+
+    .rdot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: .25rem;
+    }
+
+    /* Predictions */
+    .pred-row {
+      display: flex;
+      gap: .5rem;
+      align-items: stretch;
+    }
+
+    .pred-card {
+      flex: 1;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .65rem .7rem;
+      text-align: center;
+      transition: border-color .2s;
+    }
+
+    .pred-card:hover {
+      border-color: var(--border2);
+    }
+
+    .pred-ttp {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: .15rem;
+    }
+
+    .pred-name {
+      font-size: .6rem;
+      color: var(--text2);
+      margin-bottom: .4rem;
+      line-height: 1.3;
+      min-height: 2em;
+    }
+
+    .pred-bar {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border);
+      margin-bottom: .3rem;
+      overflow: hidden;
+    }
+
+    .pred-bar-f {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width .7s ease;
+    }
+
+    .pred-prob {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .56rem;
+      color: var(--dim2);
+    }
+
+    .pred-prob b {
+      color: var(--text);
+      font-size: .72rem;
+    }
+
+    .pred-arr {
+      color: var(--dim);
+      font-size: .95rem;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Page content panels */
+    .page-head {
+      margin-bottom: .9rem;
+    }
+
+    .page-head h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: .2rem;
+    }
+
+    .page-head p {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .6rem;
+      color: var(--dim2);
+    }
+
+    .filters {
+      display: flex;
+      gap: .5rem;
+      margin-bottom: .75rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-input {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: .3rem .7rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    .filter-input:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-select {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: .3rem .6rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 7px;
+      padding: .3rem .8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem;
+      color: #04070d;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+
+    .filter-btn:hover {
+      opacity: .85;
+    }
+
+    /* Phase badge */
+    .phase-b {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .52rem;
+      font-weight: 700;
+    }
+
+    .ph-init {
+      background: #00ff8818;
+      color: var(--green);
+      border: 1px solid #00ff8830;
+    }
+
+    .ph-exec {
+      background: #ff6b3518;
+      color: var(--orange);
+      border: 1px solid #ff6b3530;
+    }
+
+    .ph-def {
+      background: #a855f718;
+      color: var(--purple);
+      border: 1px solid #a855f730;
+    }
+
+    .ph-cred {
+      background: #ff808018;
+      color: #ff8080;
+      border: 1px solid #ff808030;
+    }
+
+    .ph-lat {
+      background: #00d4ff18;
+      color: var(--accent);
+      border: 1px solid #00d4ff30;
+    }
+
+    .ph-exfil {
+      background: #fbbf2418;
+      color: var(--yellow);
+      border: 1px solid #fbbf2430;
+    }
+
+    .ph-impact {
+      background: #ff386018;
+      color: var(--red);
+      border: 1px solid #ff386030;
+    }
+
+    .ph-unknown {
+      background: #3a507018;
+      color: var(--dim2);
+      border: 1px solid #3a507030;
+    }
+
+    /* Warning cards */
+    .warn-card {
+      border-radius: 9px;
+      padding: .65rem .9rem;
+      margin-bottom: .5rem;
+      border: 1px solid;
+    }
+
+    .warn-card.CRITICAL {
+      background: #ff386010;
+      border-color: #ff386035;
+      color: var(--red);
+    }
+
+    .warn-card.HIGH {
+      background: #ff6b3510;
+      border-color: #ff6b3535;
+      color: var(--orange);
+    }
+
+    .warn-card.MEDIUM {
+      background: #fbbf2410;
+      border-color: #fbbf2435;
+      color: var(--yellow);
+    }
+
+    .warn-card-head {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .3rem;
+    }
+
+    .warn-sev {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .6rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #ffffff15;
+    }
+
+    .warn-rule {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem;
+      font-weight: 700;
+    }
+
+    .warn-msg {
+      font-size: .7rem;
+      line-height: 1.4;
+      opacity: .85;
+    }
+
+    .warn-ttps {
+      display: flex;
+      gap: .3rem;
+      margin-top: .35rem;
+      flex-wrap: wrap;
+    }
+
+    .warn-ttp {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .54rem;
+      background: #ffffff10;
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+
+    /* Kill chain visual */
+    .kc-chain {
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+      flex-wrap: wrap;
+    }
+
+    .kc-node {
+      border-radius: 5px;
+      padding: .22rem .5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .57rem;
+      font-weight: 700;
+      border: 1px solid;
+      text-align: center;
+      min-width: 52px;
+    }
+
+    .kc-arr {
+      color: var(--dim);
+      font-size: .7rem;
+    }
+
+    /* Progress bar */
+    .prog-wrap {
+      background: var(--border);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+      margin: .4rem 0;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width .6s;
+    }
+
+    /* LLM Analyst */
+    .chat-wrap {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 130px);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: .8rem;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+
+    .chat-msg {
+      max-width: 85%;
+      padding: .65rem .85rem;
+      border-radius: 10px;
+      font-size: .74rem;
+      line-height: 1.6;
+    }
+
+    .chat-msg.user {
+      background: #00d4ff12;
+      border: 1px solid #00d4ff25;
+      align-self: flex-end;
+      color: var(--text);
+    }
+
+    .chat-msg.assistant {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      color: var(--text);
+    }
+
+    .chat-msg.assistant h1,
+    .chat-msg.assistant h2,
+    .chat-msg.assistant h3 {
+      color: var(--accent);
+      font-size: .8rem;
+      margin: .4rem 0 .2rem;
+    }
+
+    .chat-msg.assistant code {
+      background: #04070d;
+      color: var(--orange);
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7em;
+    }
+
+    .chat-msg.assistant a {
+      color: var(--accent);
+    }
+
+    .chat-msg.assistant ul,
+    .chat-msg.assistant ol {
+      padding-left: 1.2rem;
+      margin: .2rem 0;
+    }
+
+    .chat-msg.thinking {
+      opacity: .6;
+      font-style: italic;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem;
+    }
+
+    .chat-input-wrap {
+      display: flex;
+      gap: .5rem;
+      padding: .75rem;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+
+    .chat-input {
+      flex: 1;
+      background: #04070d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .5rem .8rem;
+      font-family: 'Syne', sans-serif;
+      font-size: .75rem;
+      color: var(--text);
+      outline: none;
+      resize: none;
+      transition: border-color .15s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    .chat-send {
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      padding: .5rem 1.1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      font-weight: 700;
+      color: #04070d;
+      cursor: pointer;
+      transition: opacity .15s;
+      flex-shrink: 0;
+    }
+
+    .chat-send:hover {
+      opacity: .85;
+    }
+
+    .chat-send:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .chat-suggestions {
+      display: flex;
+      gap: .4rem;
+      flex-wrap: wrap;
+      padding: .5rem .75rem 0;
+    }
+
+    .sugg {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .57rem;
+      color: var(--dim2);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: .2rem .6rem;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .sugg:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Agent panel */
+    #page-agent {
+      background: var(--bg);
+    }
+
+    .agent-wrap {
+      flex: 1;
+      display: flex;
+      height: calc(100vh - 48px);
+      overflow: hidden;
+    }
+
+    .ag-left {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--sb);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .ag-sec {
+      padding: .75rem .9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ag-sec-t {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .54rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: .55rem;
+    }
+
+    .src-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .35rem;
+    }
+
+    .src-cb {
+      display: flex;
+      align-items: center;
+      gap: .42rem;
+      padding: .32rem .55rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .6rem;
+      color: var(--dim2);
+      transition: all .15s;
+      background: var(--panel);
+    }
+
+    .src-cb:hover {
+      border-color: var(--border2);
+      color: var(--text);
+    }
+
+    .src-cb.sel {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #00d4ff09;
+    }
+
+    .src-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dim);
+      flex-shrink: 0;
+    }
+
+    .src-cb.sel .src-dot {
+      background: var(--green);
+      box-shadow: 0 0 4px var(--green);
+    }
+
+    .mode-opts {
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+    }
+
+    .mode-opt {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .35rem .55rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .6rem;
+      color: var(--dim2);
+      transition: all .15s;
+      background: var(--panel);
+    }
+
+    .mode-opt.sel {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: #ff6b3508;
+    }
+
+    .mode-radio {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 2px solid var(--dim);
+      flex-shrink: 0;
+    }
+
+    .mode-opt.sel .mode-radio {
+      border-color: var(--orange);
+      background: var(--orange);
+    }
+
+    .sl-wrap {
+      margin-top: .35rem;
+    }
+
+    .sl-lbl {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .57rem;
+      color: var(--dim2);
+      margin-bottom: .25rem;
+    }
+
+    .sl-lbl b {
+      color: var(--accent);
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .tog-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .3rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tog-row:last-child {
+      border-bottom: none;
+    }
+
+    .tog-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .6rem;
+      color: var(--text2);
+    }
+
+    .tog {
+      position: relative;
+      width: 30px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .tog input {
+      display: none;
+    }
+
+    .tog-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: var(--border);
+      transition: background .2s;
+      cursor: pointer;
+    }
+
+    .tog input:checked+.tog-track {
+      background: var(--accent);
+    }
+
+    .tog-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: white;
+      transition: transform .2s;
+      pointer-events: none;
+    }
+
+    .tog input:checked~.tog-knob {
+      transform: translateX(14px);
+    }
+
+    .neo4j-s {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .57rem;
+      padding: .3rem .55rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--dim2);
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+    }
+
+    .start-btn {
+      margin: .75rem;
+      border-radius: 8px;
+      padding: .6rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      color: #04070d;
+      border: none;
+      transition: opacity .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+    }
+
+    .start-btn:hover {
+      opacity: .9;
+    }
+
+    .start-btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .ag-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ag-prog {
+      height: 2px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .ag-prog-f {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      width: 0%;
+      transition: width .4s;
+    }
+
+    .ioc-live {
+      display: flex;
+      gap: .7rem;
+      padding: .38rem .9rem;
+      background: #030810;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .ioc-live-i {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .57rem;
+      color: var(--dim2);
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+    }
+
+    .ioc-live-i b {
+      color: var(--text);
+    }
+
+    .ag-out-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .5rem .9rem;
+      background: var(--sb);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .ag-out-t {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .57rem;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--dim2);
+    }
+
+    .ag-tabs {
+      display: flex;
+      gap: .25rem;
+    }
+
+    .ag-tab {
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: .18rem .65rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .57rem;
+      color: var(--dim2);
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .ag-tab.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: #00d4ff09;
+    }
+
+    .ag-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: .7rem .9rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .64rem;
+      color: var(--text2);
+      line-height: 1.7;
+      background: #030810;
+    }
+
+    .log-line.ok {
+      color: var(--green);
+    }
+
+    .log-line.warn {
+      color: var(--yellow);
+    }
+
+    .log-line.err {
+      color: var(--red);
+    }
+
+    .log-line.info {
+      color: var(--accent);
+    }
+
+    .ag-report {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.1rem 1.3rem;
+      font-size: .77rem;
+      line-height: 1.7;
+      color: var(--text);
+      background: #030810;
+      display: none;
+    }
+
+    .ag-report h1,
+    .ag-report h2,
+    .ag-report h3 {
+      color: var(--accent);
+      margin: .7rem 0 .25rem;
+    }
+
+    .ag-report code {
+      background: #0a1628;
+      color: var(--orange);
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75em;
+    }
+
+    .ag-report pre {
+      background: #0a1628;
+      padding: .6rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: .4rem 0;
+    }
+
+    .ag-report table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: .4rem 0;
+      font-size: .7rem;
+    }
+
+    .ag-report th {
+      background: #0a1628;
+      color: var(--text2);
+      padding: .28rem .55rem;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .ag-report td {
+      padding: .22rem .55rem;
+      border: 1px solid var(--border);
+    }
+
+    .ag-report a {
+      color: var(--accent);
+    }
+
+    .ag-report ul,
+    .ag-report ol {
+      padding-left: 1.2rem;
+      margin: .3rem 0;
+    }
+
+    .extra-txt {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .42rem .6rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .6rem;
+      color: var(--text);
+      resize: vertical;
+      min-height: 55px;
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    .extra-txt:focus {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+
+<body>
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+        <ellipse cx="32" cy="38" rx="16" ry="18" fill="#0d1b2e" stroke="#00d4ff" stroke-width="1.2" />
+        <path d="M16 36 Q4 28 8 18 Q14 28 18 32Z" fill="#0a2240" stroke="#1e5f8a" />
+        <path d="M48 36 Q60 28 56 18 Q50 28 46 32Z" fill="#0a2240" stroke="#1e5f8a" />
+        <path d="M22 16 L20 8 L26 13Z" fill="#0d1b2e" stroke="#00d4ff" />
+        <path d="M42 16 L44 8 L38 13Z" fill="#0d1b2e" stroke="#00d4ff" />
+        <ellipse cx="32" cy="24" rx="13" ry="12" fill="#0a1628" stroke="#1a4a70" />
+        <circle cx="26" cy="23" r="5" fill="#0d1b2e" stroke="#00d4ff" stroke-width="1.2" />
+        <circle cx="26" cy="23" r="3" fill="#ff6b00" />
+        <circle cx="26" cy="23" r="1.5" fill="#1a0500" />
+        <circle cx="27.2" cy="21.8" r=".8" fill="white" opacity=".85" />
+        <circle cx="38" cy="23" r="5" fill="#0d1b2e" stroke="#00d4ff" stroke-width="1.2" />
+        <circle cx="38" cy="23" r="3" fill="#ff6b00" />
+        <circle cx="38" cy="23" r="1.5" fill="#1a0500" />
+        <circle cx="39.2" cy="21.8" r=".8" fill="white" opacity=".85" />
+        <path d="M30 27 L32 30 L34 27 Q32 25 30 27Z" fill="#e8a020" />
+        <path d="M24 40 Q32 35 40 40 Q36 50 32 52 Q28 50 24 40Z" fill="#0a2240" stroke="#1a3a5a" stroke-width=".8" />
+        <path d="M24 54 L22 58 M26 55 L25 59 M28 55 L28 59" stroke="#00d4ff" stroke-width="1.2"
+          stroke-linecap="round" />
+        <path d="M40 54 L42 58 M38 55 L39 59 M36 55 L36 59" stroke="#00d4ff" stroke-width="1.2"
+          stroke-linecap="round" />
+      </svg>
+      <div class="brand-text">
+        <div class="name"><span class="m">Minerv</span><span class="ai">AI</span></div>
+        <div class="sub">CTI Platform</div>
+      </div>
+    </div>
+    <div class="nav-sec">Main</div>
+    <a class="nav-a active" id="nav-overview" onclick="go('overview',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <rect x="14" y="14" width="7" height="7" />
+      </svg>Overview</a>
+    <a class="nav-a" id="nav-threats" onclick="go('threats',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+        <path d="M2 17l10 5 10-5" />
+        <path d="M2 12l10 5 10-5" />
+      </svg>Threats<span class="nb" id="nb-threats">—</span></a>
+    <a class="nav-a" id="nav-campaigns" onclick="go('campaigns',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 3h18v18H3z" />
+        <path d="M3 9h18M9 21V9" />
+      </svg>Campaigns / Sources</a>
+    <a class="nav-a" id="nav-iocs" onclick="go('iocs',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>IoCs</a>
+    <div class="nav-sec">Intelligence</div>
+    <a class="nav-a" id="nav-ttp" onclick="go('ttp',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+      </svg>TTP Explorer</a>
+    <a class="nav-a" id="nav-rules" onclick="go('rules',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+      </svg>Rule Center<span class="nb g" id="nb-rules">—</span></a>
+    <a class="nav-a" id="nav-predictions" onclick="go('predictions',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </svg>Predictions</a>
+    <a class="nav-a" id="nav-alerts" onclick="go('alerts',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 01-3.46 0" />
+      </svg>Alerts<span class="nb" id="nb-alerts">—</span></a>
+    <a class="nav-a" id="nav-analyst" onclick="go('analyst',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+      </svg>LLM Analyst<span class="nb g">AI</span></a>
+    <div class="nav-sec">Dev</div>
+    <a class="nav-a" id="nav-agent" onclick="go('agent',this)" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2a4 4 0 014 4v2a4 4 0 01-8 0V6a4 4 0 014-4z" />
+        <path d="M20 21a8 8 0 00-16 0" />
+      </svg>CTI Agent<span class="nb g" id="nb-agent">LIVE</span></a>
+    <div class="sb-footer">
+      <div class="av">MG</div>
+      <div class="av-info">
+        <div class="n">Miraç M. Gül</div>
+        <div class="r">Tier 1 Analyst</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-l">
+        <div class="tb-title" id="page-title">Overview</div>
+        <div class="live-pill"><span class="ldot"></span><span id="live-txt">Real-time</span></div>
+        <div class="tb-r">
+          <div class="tb-btn" onclick="refreshCurrent()">↻ Refresh</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="content">
+        <div class="stat-row">
+          <div class="sc c1">
+            <div class="sc-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00d4ff"
+                stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg></div>
+            <div class="sc-lbl">Latest IoCs</div>
+            <div class="sc-val" id="s-iocs">—</div>
+            <div class="sc-sub"><span class="up">↑ 18%</span> vs last 7d</div>
+          </div>
+          <div class="sc c2">
+            <div class="sc-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff3860"
+                stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              </svg></div>
+            <div class="sc-lbl">Active Threats</div>
+            <div class="sc-val" id="s-threats">—</div>
+            <div class="sc-sub"><span class="up">↑ 21%</span> vs last 7d</div>
+          </div>
+          <div class="sc c3">
+            <div class="sc-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a855f7"
+                stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg></div>
+            <div class="sc-lbl">Trending TTPs</div>
+            <div class="sc-val" id="s-ttps">—</div>
+            <div class="sc-sub"><span class="up">↑ 14%</span> vs last 7d</div>
+          </div>
+          <div class="sc c4">
+            <div class="sc-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff6b35"
+                stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg></div>
+            <div class="sc-lbl">Campaigns / Sources</div>
+            <div class="sc-val" id="s-camps">—</div>
+            <div class="sc-sub"><span class="up">↑ 9%</span> vs last 7d</div>
+          </div>
+          <div class="sc c5">
+            <div class="sc-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff3860"
+                stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg></div>
+            <div class="sc-lbl">High Risk Alerts</div>
+            <div class="sc-val" id="s-alerts-cnt">—</div>
+            <div class="sc-sub"><span class="up">↑ 20%</span> vs last 7d</div>
+          </div>
+          <div class="sc c6">
+            <div class="sc-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00ff88"
+                stroke-width="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+              </svg></div>
+            <div class="sc-lbl">Avg. Risk Score</div>
+            <div class="sc-val" id="s-risk">—</div>
+            <div class="sc-sub">/100 <span class="up">↑ 12%</span></div>
+          </div>
+        </div>
+        <div class="g4">
+          <div class="panel">
+            <div class="ph">
+              <div class="pt">IoC Trend Over Time</div><span class="vl"
+                onclick="go('iocs',document.getElementById('nav-iocs'))">All IoCs →</span>
+            </div><svg id="trend-svg"></svg>
+            <div class="leg" id="trend-leg"></div>
+          </div>
+          <div class="panel">
+            <div class="ph">
+              <div class="pt">TTP Co-occurrence</div><span class="badge" id="hm-badge">7×7</span>
+            </div>
+            <div id="hm-wrap"></div>
+            <div class="hm-leg"><span>Low</span>
+              <div class="hm-bar"></div><span>High</span>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph">
+              <div class="pt">Top Campaigns</div><span class="vl"
+                onclick="go('campaigns',document.getElementById('nav-campaigns'))">View all →</span>
+            </div>
+            <div id="camps-list"></div>
+          </div>
+          <div class="panel">
+            <div class="ph">
+              <div class="pt">High Risk Alerts</div><span class="vl"
+                onclick="go('alerts',document.getElementById('nav-alerts'))">View all →</span>
+            </div>
+            <div id="alerts-list"></div>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="panel">
+            <div class="ph">
+              <div class="pt">Geographic Distribution</div><span class="badge" id="ip-badge">0 IPs</span>
+            </div>
+            <div class="map-wrap"><svg id="map-svg"></svg>
+              <div class="map-tt" id="map-tt"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph">
+              <div class="pt">Recent IoCs</div><span class="vl"
+                onclick="go('iocs',document.getElementById('nav-iocs'))">View all →</span>
+            </div>
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Value</th>
+                  <th>Risk</th>
+                  <th>Seen</th>
+                </tr>
+              </thead>
+              <tbody id="ioc-tbody"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <div class="ph">
+              <div class="pt">Predicted Next Steps</div><span class="vl"
+                onclick="go('predictions',document.getElementById('nav-predictions'))">All →</span>
+            </div>
+            <div class="pred-row" id="pred-row"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THREATS -->
+    <div class="page" id="page-threats">
+      <div class="content">
+        <div class="page-head">
+          <h2>Active Threats</h2>
+          <p id="threats-sub">Gözlemlenen TTP'ler ve aktif tehdit göstergeleri</p>
+        </div>
+        <div class="g2" style="margin-bottom:.7rem">
+          <div class="panel">
+            <div class="ph">
+              <div class="pt">En Çok Gözlemlenen TTP'ler</div><span class="badge" id="threats-count">—</span>
+            </div>
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>TTP ID</th>
+                  <th>Technique</th>
+                  <th>Phase</th>
+                  <th>Sayfalar</th>
+                  <th>Run Sayısı</th>
+                </tr>
+              </thead>
+              <tbody id="threats-tbody"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <div class="ph">
+              <div class="pt">Son Yüksek Riskli IoC'lar</div><span class="vl"
+                onclick="go('alerts',document.getElementById('nav-alerts'))">Tümü →</span>
+            </div>
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Value</th>
+                  <th>Risk</th>
+                  <th>TTPs</th>
+                  <th>Seen</th>
+                </tr>
+              </thead>
+              <tbody id="threats-ioc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph">
+            <div class="pt">Erken Uyarılar</div><span class="badge" id="threats-warn-cnt">—</span>
+          </div>
+          <div id="threats-warnings"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMPAIGNS -->
+    <div class="page" id="page-campaigns">
+      <div class="content">
+        <div class="page-head">
+          <h2>CTI Source Intelligence</h2>
+          <p id="camps-sub">Source bazlı tehdit istihbaratı — threat actor tespiti yapıldığında otomatik güncellenir</p>
+        </div>
+        <div id="camps-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;"></div>
+      </div>
+    </div>
+
+    <!-- IoCs -->
+    <div class="page" id="page-iocs">
+      <div class="content">
+        <div class="page-head">
+          <h2>IoC Database</h2>
+          <p id="iocs-sub">Search and filter indicators of compromise</p>
+        </div>
+        <div class="filters">
+          <input class="filter-input" id="ioc-search" placeholder="Search value…" style="width:200px">
+          <select class="filter-select" id="ioc-type">
+            <option value="">All Types</option>
+            <option>IP</option>
+            <option>Domain</option>
+            <option>Hash</option>
+            <option>URL</option>
+          </select>
+          <select class="filter-select" id="ioc-risk">
+            <option value="0">All Risk</option>
+            <option value="0.65">High+</option>
+            <option value="0.85">Critical</option>
+          </select>
+          <button class="filter-btn" onclick="loadIoCs()">Search</button>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim2);margin-left:auto"
+            id="ioc-count-txt"></span>
+        </div>
+        <div class="panel">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Value</th>
+                <th>Risk Score</th>
+                <th>TTPs</th>
+                <th>Country</th>
+                <th>First Seen</th>
+              </tr>
+            </thead>
+            <tbody id="iocs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TTP EXPLORER -->
+    <div class="page" id="page-ttp">
+      <div class="content">
+        <div class="page-head">
+          <h2>TTP Explorer</h2>
+          <p id="ttp-sub">MITRE ATT&CK techniques observed in the database</p>
+        </div>
+        <div class="panel">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>TTP ID</th>
+                <th>Technique Name</th>
+                <th>Phase</th>
+                <th>Pages</th>
+                <th>IoC Refs</th>
+              </tr>
+            </thead>
+            <tbody id="ttp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RULE CENTER -->
+    <div class="page" id="page-rules">
+      <div class="content">
+        <div class="page-head">
+          <h2>Rule Center</h2>
+          <p>Auto-generated Sigma and YARA detection rules</p>
+        </div>
+        <div class="filters">
+          <select class="filter-select" id="rule-type" onchange="loadRules()">
+            <option value="">All Types</option>
+            <option>sigma</option>
+            <option>yara</option>
+          </select>
+          <select class="filter-select" id="rule-level" onchange="loadRules()">
+            <option value="">All Levels</option>
+            <option>critical</option>
+            <option>high</option>
+            <option>medium</option>
+          </select>
+          <span id="rule-count-txt"
+            style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim2);margin-left:auto"></span>
+        </div>
+        <div class="panel">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Title</th>
+                <th>Level</th>
+                <th>TTPs</th>
+                <th>Family</th>
+                <th>Confidence</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREDICTIONS -->
+    <div class="page" id="page-predictions">
+      <div class="content">
+        <div class="page-head">
+          <h2>Risk Prediction &amp; Early Warning</h2>
+          <p>TTP co-occurrence model · Kill chain progress · IoC risk scoring</p>
+        </div>
+        <div class="g2">
+          <div>
+            <div class="panel" style="margin-bottom:.65rem">
+              <div class="ph">
+                <div class="pt">Kill Chain Progress</div><span class="badge" id="kc-prog-badge">0%</span>
+              </div>
+              <div class="prog-wrap">
+                <div class="prog-fill" id="kc-prog-bar" style="width:0%"></div>
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim2);margin-top:.4rem"
+                id="kc-prog-txt">Loading…</div>
+            </div>
+            <div class="panel">
+              <div class="ph">
+                <div class="pt">Predicted Next Attack Steps</div>
+              </div>
+              <div class="pred-row" id="pred-row-full" style="flex-direction:column;gap:.5rem"></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <div class="ph">
+                <div class="pt">Early Warning Alerts</div><span class="badge" id="warn-cnt">0</span>
+              </div>
+              <div id="warnings-list">
+                <div style="color:var(--dim2);font-family:'JetBrains Mono',monospace;font-size:.62rem">Loading…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph">
+            <div class="pt">High Risk IoC Scoring</div>
+          </div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Value</th>
+                <th>Type</th>
+                <th>Risk Score</th>
+                <th>Level</th>
+                <th>TTPs</th>
+              </tr>
+            </thead>
+            <tbody id="risk-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="page" id="page-alerts">
+      <div class="content">
+        <div class="page-head">
+          <h2>High Risk IoC Alerts</h2>
+          <p id="alerts-sub">Indicators with risk score ≥ 0.65</p>
+        </div>
+        <div class="filters">
+          <select class="filter-select" id="alert-thresh" onchange="loadAlerts()">
+            <option value="0.65">High+ (≥0.65)</option>
+            <option value="0.85">Critical (≥0.85)</option>
+            <option value="0.5">Medium+ (≥0.50)</option>
+          </select>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim2);margin-left:auto"
+            id="alerts-count-txt"></span>
+        </div>
+        <div class="panel">
+          <div id="alerts-full-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LLM ANALYST -->
+    <div class="page" id="page-analyst">
+      <div class="chat-wrap">
+        <div class="chat-suggestions" id="chat-suggestions">
+          <span class="sugg" onclick="askSugg(this)">LockBit 3.0 hakkında ne biliyorsun?</span>
+          <span class="sugg" onclick="askSugg(this)">T1486 için SIGMA kuralı yazar mısın?</span>
+          <span class="sugg" onclick="askSugg(this)">Aktif tehditlerde risk skoru yüksek olan IP'leri analiz et</span>
+          <span class="sugg" onclick="askSugg(this)">BlackCat ve LockBit'in TTP farklarını karşılaştır</span>
+          <span class="sugg" onclick="askSugg(this)">Kill chain'in son aşamasını tahmin et</span>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg assistant">
+            <b style="color:var(--accent)">MinervAI Analyst</b> hazır. Tehdit istihbaratı, TTP analizi, IoC
+            değerlendirmesi veya detection kuralları hakkında sorularınızı sorabilirsiniz.<br><br>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--dim2)">LLM: Gemini 1.5
+              Flash · CTI konularında uzmanlaşmış</span>
+          </div>
+        </div>
+        <div class="chat-input-wrap">
+          <textarea class="chat-input" id="chat-input"
+            placeholder="Sorunuzu yazın… (Enter: gönder, Shift+Enter: yeni satır)" rows="2"
+            onkeydown="chatKey(event)"></textarea>
+          <button class="chat-send" id="chat-send" onclick="sendChat()">Gönder</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTI AGENT -->
+    <div class="page" id="page-agent">
+      <div class="agent-wrap">
+        <div class="ag-left">
+          <div class="ag-sec">
+            <div class="ag-sec-t">CTI Sources</div>
+            <div class="src-grid" id="src-grid">
+              <label class="src-cb sel" data-src="THREATFOX"><span class="src-dot"></span>THREATFOX</label>
+              <label class="src-cb sel" data-src="RANSOMWARE.LIVE"><span class="src-dot"></span>RANSOMWARE.LIVE</label>
+              <label class="src-cb" data-src="ALIENVAULT OTX"><span class="src-dot"></span>OTX</label>
+              <label class="src-cb" data-src="FEODO TRACKER"><span class="src-dot"></span>FEODO</label>
+              <label class="src-cb" data-src="MISP FEEDS"><span class="src-dot"></span>MISP</label>
+              <label class="src-cb" data-src="VIRUSTOTAL"><span class="src-dot"></span>VIRUSTOTAL</label>
+              <label class="src-cb" data-src="THE DFIR REPORT"><span class="src-dot"></span>DFIR REPORT</label>
+            </div>
+          </div>
+
+          <div class="ag-sec">
+            <div class="ag-sec-t">Cloudflare Bypass Mode</div>
+            <div class="mode-opts">
+              <label class="mode-opt sel" data-mode="headless"><span class="mode-radio"></span>🤖 Automatic
+                (Headless)</label>
+              <label class="mode-opt" data-mode="manual"><span class="mode-radio"></span>👤 Manual (Browser Opens — Tick
+                the Checkbox)</label>
+              <label class="mode-opt" data-mode="api"><span class="mode-radio"></span>📡 API Only (No Browser)</label>
+            </div>
+            <div id="manual-banner"
+              style="display:none;margin:.4rem 0 0;background:#ff6b3510;border:1px solid #ff6b3535;border-radius:6px;padding:.45rem .7rem;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--orange);line-height:1.6">
+              ⚠️ <b>Manual Mode Active</b> — A visible browser window will open.<br>
+              Tick the <em>"I am not a robot"</em> checkbox on the Cloudflare page.<br>
+              The agent will wait up to 90 seconds, then continue automatically.
+            </div>
+          </div>
+          <div class="ag-sec">
+            <div class="tog-row"><span class="tog-lbl">🔗 STIX 2.1 Bundle</span><label class="tog"><input
+                  type="checkbox" id="do-stix" checked>
+                <div class="tog-track"></div>
+                <div class="tog-knob"></div>
+              </label></div>
+            <div class="tog-row"><span class="tog-lbl">🗃️ Save to Neo4j</span><label class="tog"><input type="checkbox"
+                  id="do-neo4j" checked>
+                <div class="tog-track"></div>
+                <div class="tog-knob"></div>
+              </label></div>
+          </div>
+          <div class="ag-sec">
+            <div class="ag-sec-t">Additional Context</div><textarea class="extra-txt" id="extra-txt"
+              placeholder="Paste threat report or raw IoC list here…" rows="3"></textarea>
+          </div>
+          <div style="padding:.45rem .9rem">
+            <div class="neo4j-s" id="neo4j-ag">🗃️ Neo4j: checking…</div>
+          </div>
+          <button class="start-btn" id="start-btn" onclick="startAnalysis()">▶ START ANALYSIS</button>
+        </div>
+        <div class="ag-right">
+          <div class="ag-prog">
+            <div class="ag-prog-f" id="ag-prog"></div>
+          </div>
+          <div class="ioc-live">
+            <div class="ioc-live-i">Status: <b id="ag-st">Idle</b></div>
+            <div class="ioc-live-i">IPs: <b id="c-ip">0</b></div>
+            <div class="ioc-live-i">Domains: <b id="c-dom">0</b></div>
+            <div class="ioc-live-i">Hashes: <b id="c-hash">0</b></div>
+            <div class="ioc-live-i">URLs: <b id="c-url">0</b></div>
+            <div class="ioc-live-i">TTPs: <b id="c-ttp">0</b></div>
+          </div>
+          <div class="ag-out-head">
+            <span class="ag-out-t">Output</span>
+            <div class="ag-tabs">
+              <button class="ag-tab active" id="tab-log" onclick="agTab('log')">Live Log</button>
+              <button class="ag-tab" id="tab-rep" onclick="agTab('report')">Report</button>
+            </div>
+          </div>
+          <div class="ag-log" id="ag-log">
+            <div class="log-line info">MinervAI Agent hazır. Kaynak seçip START ANALYSIS basın.</div>
+          </div>
+          <div class="ag-report" id="ag-report"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <script>
+    // =============================================================================
+    // Helpers
+    // =============================================================================
+    const TTP_NAMES = { T1059: "Command Scripting", T1486: "Data Encrypted", T1490: "Inhibit Recovery", T1027: "Obfuscated Files", T1021: "Remote Services", T1566: "Phishing", T1041: "Exfil over C2", T1003: "Cred Dumping", T1055: "Process Injection", T1190: "Exploit Public App", T1071: "App Layer Protocol", T1105: "Ingress Tool", T1547: "Boot Autostart", T1110: "Brute Force" };
+    const PHASE_CLS = { reconnaissance: "ph-init", "resource-development": "ph-init", "initial-access": "ph-init", execution: "ph-exec", persistence: "ph-exec", "privilege-escalation": "ph-def", "defense-evasion": "ph-def", "credential-access": "ph-cred", discovery: "ph-cred", "lateral-movement": "ph-lat", collection: "ph-lat", "command-and-control": "ph-lat", exfiltration: "ph-exfil", impact: "ph-impact" };
+    const CAMP_COLORS = ["#ff3860", "#a855f7", "#fbbf24", "#00d4ff", "#00ff88", "#ff6b35"];
+    const fmt = n => n >= 1000 ? (n / 1000).toFixed(1) + "K" : String(n);
+
+    async function api(path, opts) {
+      try { const r = await fetch(path, opts); if (!r.ok) throw new Error(r.status); return await r.json(); }
+      catch (e) { console.error("api", path, e); return null; }
+    }
+
+    function phaseCls(p) { return PHASE_CLS[p] || "ph-unknown"; }
+    function phaseLabel(p) { return p ? p.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ") : "Unknown"; }
+    function riskColor(s) { return s >= 0.85 ? "var(--red)" : s >= 0.65 ? "var(--orange)" : s >= 0.4 ? "var(--yellow)" : "var(--green)"; }
+    function riskLevel(s) { return s >= 0.85 ? "CRITICAL" : s >= 0.65 ? "HIGH" : s >= 0.4 ? "MEDIUM" : "LOW"; }
+    function typeCls(t) { t = (t || "").toLowerCase(); return t.includes("ip") ? "ip" : t.includes("domain") ? "domain" : t.includes("hash") ? "hash" : "url"; }
+    function typeLabel(t) { t = (t || "").toLowerCase(); return t.includes("ip") ? "IP" : t.includes("domain") ? "Domain" : t.includes("hash") ? "Hash" : "URL"; }
+
+    function renderMd(md) {
+      if (!md) return "";
+      // HTML escape
+      let s = md.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      // Headings
+      s = s.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+      s = s.replace(/^## (.+)$/gm, "<h2>$1</h2>");
+      s = s.replace(/^# (.+)$/gm, "<h1>$1</h1>");
+
+      // Bold, italic, code
+      s = s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+      // Horizontal rule
+      s = s.replace(/^---+$/gm, "<hr>");
+
+      // Tables — collect all consecutive | lines as a block
+      s = s.replace(/((?:^[ \t]*\|.+\|[ \t]*\n?)+)/gm, function (block) {
+        const rows = block.trim().split("\n")
+          .filter(r => r.trim())
+          .filter(r => !/^\|[-| :]+\|$/.test(r.trim()));
+        if (!rows.length) return block;
+        let html = '<table style="border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.72rem">';
+        rows.forEach((row, idx) => {
+          const cells = row.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|");
+          const tag = idx === 0 ? "th" : "td";
+          const st = idx === 0
+            ? "background:#0a1628;color:var(--text2);padding:.28rem .6rem;border:1px solid var(--border);text-align:left;font-family:JetBrains Mono,monospace;font-size:.68rem"
+            : "padding:.25rem .6rem;border:1px solid var(--border);color:var(--text);font-family:JetBrains Mono,monospace;font-size:.67rem";
+          html += "<tr>" + cells.map(c => `<${tag} style="${st}">${c.trim()}</${tag}>`).join("") + "</tr>";
+        });
+        html += "</table>";
+        return html;
+      });
+
+      // Lists
+      s = s.replace(/^[ \t]*[-*] (.+)$/gm, "<li>$1</li>");
+      s = s.replace(/(<li>.*<\/li>\n?)+/g, m => "<ul style='padding-left:1.3rem;margin:.3rem 0'>" + m + "</ul>");
+
+      // Blockquote
+      s = s.replace(/^&gt; (.+)$/gm, "<blockquote style='border-left:3px solid var(--accent);padding-left:.7rem;margin:.4rem 0;color:var(--text2)'>$1</blockquote>");
+
+      // Paragraphs
+      s = s.replace(/\n\n/g, "<br><br>").replace(/\n/g, "<br>");
+      return s;
+    }
+
+    // Page routing tables
+    const PAGE_LOADERS = {
+      overview: loadOverview,
+      threats: loadThreats,
+      campaigns: loadCampaigns,
+      iocs: loadIoCs,
+      ttp: loadTTP,
+      rules: loadRules,
+      predictions: loadPredictions,
+      alerts: loadAlerts,
+      analyst: () => { },
+      agent: initAgent,
+    };
+    const PAGE_TITLES = {
+      overview: "Overview", threats: "Threats", campaigns: "Campaigns",
+      iocs: "IoC Database", ttp: "TTP Explorer", rules: "Rule Center",
+      predictions: "Predictions", alerts: "Alerts",
+      analyst: "LLM Analyst", agent: "CTI Agent",
+    };
+    let _curPage = "overview";
+
+    function go(page, navEl) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-a").forEach(a => a.classList.remove("active"));
+      const el = document.getElementById("page-" + page);
+      if (el) el.classList.add("active");
+      if (navEl) navEl.classList.add("active");
+      document.getElementById("page-title").textContent = PAGE_TITLES[page] || page;
+      _curPage = page;
+      if (PAGE_LOADERS[page]) PAGE_LOADERS[page]();
+    }
+
+    function refreshCurrent() { if (PAGE_LOADERS[_curPage]) PAGE_LOADERS[_curPage](); }
+
+    // =============================================================================
+    // Overview
+    // =============================================================================
+    async function loadOverview() {
+      await loadSummary();
+      loadTrend(); loadHeatmap(); loadCampsList(); loadAlertsList();
+      loadMap(); loadRecentIocs(); loadPredRow();
+    }
+
+    async function loadSummary() {
+      const d = await api("/api/summary");
+      if (!d) return;
+      document.getElementById("s-iocs").textContent = fmt(d.total_iocs || 0);
+      document.getElementById("s-threats").textContent = fmt(d.active_threats || d.ttps_mapped || 0);
+      document.getElementById("s-ttps").textContent = fmt(d.ttps_mapped || 0);
+      document.getElementById("s-camps").textContent = fmt(d.campaigns || d.sources || 0);
+      document.getElementById("s-alerts-cnt").textContent = fmt(d.high_risk_iocs || 0);
+      // Avg risk score — gerçek değer
+      const avgR = d.avg_risk_score > 0
+        ? Math.round(d.avg_risk_score)
+        : (d.total_iocs > 0 ? Math.min(Math.round((d.high_risk_iocs || 0) / d.total_iocs * 200), 99) : 0);
+      document.getElementById("s-risk").textContent = avgR || "—";
+      document.getElementById("nb-alerts").textContent = fmt(d.high_risk_iocs || 0);
+      document.getElementById("nb-threats").textContent = fmt(d.active_threats || d.ttps_mapped || 0);
+      if (!d.neo4j_connected) {
+        document.getElementById("live-txt").textContent = "Demo Data";
+      }
+    }
+
+    async function loadTrend() {
+      const d = await api("/api/trend");
+      if (!d) return;
+      const rows = d.rows || [];
+      const TC = { ip: "#00d4ff", domain: "#00ff88", hash: "#ff6b35", url: "#fbbf24", IP: "#00d4ff", Domain: "#00ff88", Hash: "#ff6b35", URL: "#fbbf24" };
+      const byType = {}; const days = [];
+      rows.forEach(r => { const t = r.type || "ip"; if (!byType[t]) byType[t] = []; byType[t].push({ day: String(r.day), cnt: Number(r.cnt) }); if (!days.includes(String(r.day))) days.push(String(r.day)); });
+      days.sort();
+      const svgEl = document.getElementById("trend-svg");
+      const W = svgEl.parentElement.clientWidth - 18 || 380, H = 135;
+      svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const allV = rows.map(r => Number(r.cnt)); const maxY = Math.max(...allV, 1);
+      const xS = i => (i / (days.length - 1 || 1)) * (W - 32) + 16;
+      const yS = v => H - 6 - (v / maxY) * (H - 16);
+      const svg = d3.select("#trend-svg"); svg.selectAll("*").remove();
+      const line = d3.line().x((_, i) => xS(i)).y(d => yS(d.cnt)).curve(d3.curveCatmullRom.alpha(0.5));
+      [0, Math.floor(days.length / 2), days.length - 1].forEach(i => { if (days[i]) svg.append("text").attr("x", xS(i)).attr("y", H + 1).attr("text-anchor", "middle").attr("font-family", "JetBrains Mono,monospace").attr("font-size", "6.5").attr("fill", "#3a5070").text(days[i].slice(-5)); });
+      Object.entries(byType).forEach(([type, pts]) => {
+        const dm = {}; pts.forEach(p => dm[p.day] = p.cnt);
+        const ld = days.map(d => ({ day: d, cnt: dm[d] || 0 }));
+        const col = TC[type] || "#888";
+        svg.append("path").datum(ld).attr("d", line).attr("fill", "none").attr("stroke", col).attr("stroke-width", 1.5).attr("opacity", .9);
+        ld.forEach((p, i) => { if (p.cnt > 0) svg.append("circle").attr("cx", xS(i)).attr("cy", yS(p.cnt)).attr("r", 2).attr("fill", col); });
+      });
+      document.getElementById("trend-leg").innerHTML = Object.entries(TC).filter(([t]) => byType[t]).slice(0, 4).map(([t, c]) => `<div class="leg-i"><div class="leg-d" style="background:${c}"></div>${t}</div>`).join("");
+    }
+
+    async function loadHeatmap() {
+      const d = await api("/api/cooccurrence");
+      if (!d || !d.rows || !d.rows.length) return;
+      const rows = d.rows;
+      const totals = {}; rows.forEach(r => { totals[r.src] = (totals[r.src] || 0) + r.cnt; totals[r.dst] = (totals[r.dst] || 0) + r.cnt; });
+      const ttps = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 7).map(e => e[0]);
+      const N = ttps.length; if (!N) return;
+      document.getElementById("hm-badge").textContent = N + "×" + N;
+      const mat = {}; rows.forEach(r => { mat[r.src + "_" + r.dst] = r.cnt; mat[r.dst + "_" + r.src] = r.cnt; });
+      const maxV = Math.max(...rows.map(r => r.cnt), 1);
+      const cell = 30, pad = 42; const W = pad + N * cell + 4, H = pad + N * cell + 4;
+      document.getElementById("hm-wrap").innerHTML = "";
+      const svg = d3.select("#hm-wrap").append("svg").attr("width", "100%").attr("viewBox", `0 0 ${W} ${H}`);
+      const color = d3.scaleSequential().domain([0, maxV]).interpolator(d3.interpolate("#0d2a1a", "#00ff88"));
+      ttps.forEach((t, j) => { svg.append("text").attr("x", pad + j * cell + cell / 2).attr("y", pad - 4).attr("text-anchor", "middle").attr("font-family", "JetBrains Mono,monospace").attr("font-size", "6").attr("fill", "#506880").text(t); });
+      ttps.forEach((t, i) => { svg.append("text").attr("x", pad - 2).attr("y", pad + i * cell + cell / 2).attr("text-anchor", "end").attr("dominant-baseline", "middle").attr("font-family", "JetBrains Mono,monospace").attr("font-size", "6").attr("fill", "#506880").text(t); });
+      ttps.forEach((src, i) => ttps.forEach((dst, j) => {
+        const x = pad + j * cell + 1, y = pad + i * cell + 1, w = cell - 2, h = cell - 2;
+        if (i === j) { svg.append("rect").attr("x", x).attr("y", y).attr("width", w).attr("height", h).attr("fill", "#04080e").attr("rx", 2); return; }
+        const val = mat[src + "_" + dst] || 0;
+        svg.append("rect").attr("x", x).attr("y", y).attr("width", w).attr("height", h).attr("fill", val ? color(val) : "#04080e").attr("rx", 2);
+        if (val) svg.append("text").attr("x", x + w / 2).attr("y", y + h / 2).attr("text-anchor", "middle").attr("dominant-baseline", "middle").attr("font-family", "JetBrains Mono,monospace").attr("font-size", "6").attr("fill", "#fff").text(Math.round(val / maxV * 100) + "%");
+      }));
+    }
+
+    async function loadCampsList() {
+      const d = await api("/api/killchains"); if (!d) return;
+      const el = document.getElementById("camps-list"); el.innerHTML = "";
+      d.slice(0, 5).forEach((fc, i) => {
+        const c = CAMP_COLORS[i % 6];
+        const div = document.createElement("div"); div.className = "camp-item";
+        div.innerHTML = `<div class="camp-ico" style="background:${c}18">🦠</div><div class="camp-info"><div class="camp-name">${fc.family}</div><div class="camp-meta">${(fc.ttps || []).length} TTPs · ${fc.campaigns} pages</div></div><span style="color:var(--dim);font-size:.8rem">›</span>`;
+        div.onclick = () => go("campaigns", document.getElementById("nav-campaigns"));
+        el.appendChild(div);
+      });
+    }
+
+    async function loadAlertsList() {
+      const d = await api("/api/recent_iocs"); if (!d) return;
+      const el = document.getElementById("alerts-list"); el.innerHTML = "";
+      const hr = d.filter(r => (r.risk_score || 0) >= 0.65).slice(0, 5);
+      if (!hr.length) { el.innerHTML = '<div style="color:var(--dim);font-family:JetBrains Mono,monospace;font-size:.6rem;padding:.4rem 0">No high-risk IoCs</div>'; return; }
+      hr.forEach(r => {
+        const sc = Math.round((r.risk_score || 0) * 100);
+        const div = document.createElement("div"); div.className = "al-item";
+        div.innerHTML = `<div class="risk-b ${sc >= 85 ? 'crit' : ''}">${sc >= 85 ? "CRIT" : "HIGH"}</div><div class="al-info"><div class="al-val">${r.value}</div><div class="al-meta">${typeLabel(r.type)} · ${String(r.first_seen || "—").slice(0, 10)}</div></div><div class="al-score"><b>${sc}</b>Score</div>`;
+        el.appendChild(div);
+      });
+    }
+
+    async function loadMap() {
+      const iocs = await api("/api/ip_geo"); if (!iocs || !iocs.length) return;
+      document.getElementById("ip-badge").textContent = iocs.length + " IPs";
+      const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"; document.head.appendChild(sc);
+      await new Promise(r => { sc.onload = r; setTimeout(r, 3000); });
+      let world; try { const rsp = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"); world = await rsp.json(); } catch (e) { return; }
+      const svgEl = document.getElementById("map-svg");
+      const W = svgEl.parentElement.clientWidth || 500, H = 200;
+      const svg = d3.select("#map-svg").attr("viewBox", `0 0 ${W} ${H}`);
+      const proj = d3.geoNaturalEarth1().scale(W / 6.4).translate([W / 2, H / 2]);
+      const path = d3.geoPath().projection(proj);
+      svg.append("g").selectAll("path").data(topojson.feature(world, world.objects.countries).features).join("path").attr("class", "country-path").attr("d", path);
+      const grp = {}; iocs.forEach(d => { const k = `${d.lat}_${d.lon}`; if (!grp[k]) grp[k] = { lat: d.lat, lon: d.lon, ips: [], country: d.country }; grp[k].ips.push(d); });
+      const maxC = Math.max(...Object.values(grp).map(g => g.ips.length), 1);
+      const rSc = d3.scaleSqrt().domain([1, maxC]).range([3, 12]);
+      const cSc = d3.scaleSequential().domain([1, maxC]).interpolator(d3.interpolate("#00ff88", "#ff6b35"));
+      const tt = document.getElementById("map-tt");
+      Object.values(grp).forEach(g => {
+        const [x, y] = proj([g.lon, g.lat]); if (!x || !y || isNaN(x) || isNaN(y)) return;
+        svg.append("circle").attr("class", "ioc-dot").attr("cx", x).attr("cy", y).attr("r", rSc(g.ips.length)).attr("fill", cSc(g.ips.length)).attr("fill-opacity", .8).attr("stroke", cSc(g.ips.length)).attr("stroke-width", .7).attr("stroke-opacity", .3)
+          .on("mouseover", () => { tt.style.display = "block"; tt.innerHTML = `<b style="color:var(--accent)">${g.country}</b><br>${g.ips.length} IP${g.ips.length > 1 ? "s" : ""}<br>${g.ips.slice(0, 3).map(i => i.ip).join("<br>")}`; })
+          .on("mousemove", ev => { const rc = svgEl.getBoundingClientRect(); tt.style.left = (ev.clientX - rc.left + 12) + "px"; tt.style.top = (ev.clientY - rc.top - 10) + "px"; })
+          .on("mouseout", () => { tt.style.display = "none"; });
+      });
+    }
+
+    async function loadRecentIocs() {
+      const d = await api("/api/recent_iocs"); if (!d) return;
+      const tbody = document.getElementById("ioc-tbody"); tbody.innerHTML = "";
+      d.slice(0, 7).forEach(r => {
+        const sc = Math.round((r.risk_score || 0) * 100);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><span class="tb2 ${typeCls(r.type)}">${typeLabel(r.type)}</span></td><td class="iv" title="${r.value}">${r.value}</td><td><span class="rdot" style="background:${riskColor(r.risk_score)}"></span>${sc}</td><td>${String(r.first_seen || "—").slice(0, 10)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadPredRow() {
+      const d = await api("/api/predictions"); if (!d || !d.length) return;
+      const row = document.getElementById("pred-row"); row.innerHTML = "";
+      d.forEach((p, i) => {
+        const pct = Math.round((p.probability || 0) * 100);
+        const card = document.createElement("div"); card.className = "pred-card";
+        card.innerHTML = `<div class="pred-ttp">${p.ttp}</div><div class="pred-name">${TTP_NAMES[p.ttp] || p.phase || "Unknown"}</div><div class="pred-bar"><div class="pred-bar-f" style="width:0%" data-w="${pct}%"></div></div><div class="pred-prob">Prob: <b>${(p.probability || 0).toFixed(2)}</b></div>`;
+        row.appendChild(card);
+        if (i < d.length - 1) { const a = document.createElement("div"); a.className = "pred-arr"; a.textContent = "→"; row.appendChild(a); }
+      });
+      setTimeout(() => { document.querySelectorAll(".pred-bar-f").forEach(el => { el.style.width = el.dataset.w; }); }, 100);
+    }
+
+    // =============================================================================
+    // Threats page
+    // =============================================================================
+    async function loadThreats() {
+      const [threats, alerts, preds] = await Promise.all([
+        api("/api/threats"),
+        api("/api/alerts?threshold=0.5"),
+        api("/api/risk_prediction"),
+      ]);
+
+      // TTP tablosu
+      if (threats) {
+        document.getElementById("threats-count").textContent = threats.length + " TTP";
+        const tbody = document.getElementById("threats-tbody"); tbody.innerHTML = "";
+        threats.forEach(r => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><a href="https://attack.mitre.org/techniques/${(r.ttp_id || "").replace(".", "/")}" target="_blank" style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.62rem">${r.ttp_id}</a></td><td style="color:var(--text)">${r.name || "—"}</td><td><span class="phase-b ${phaseCls(r.phase)}">${phaseLabel(r.phase)}</span></td><td>${r.page_cnt || 0}</td><td>${r.run_cnt || 0}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Yüksek riskli IoC'lar
+      if (alerts) {
+        const itbody = document.getElementById("threats-ioc-tbody"); itbody.innerHTML = "";
+        alerts.slice(0, 8).forEach(r => {
+          const sc = Math.round((r.risk_score || 0) * 100);
+          const ttps = (r.ttps || []).map(t => `<span style="font-family:'JetBrains Mono',monospace;font-size:.52rem;color:var(--accent)">${t}</span>`).join(" ");
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><span class="tb2 ${typeCls(r.type)}">${typeLabel(r.type)}</span></td><td class="iv" title="${r.value}">${r.value}</td><td><span class="rdot" style="background:${riskColor(r.risk_score)}"></span>${sc}</td><td>${ttps || "—"}</td><td>${String(r.first_seen || "—").slice(0, 10)}</td>`;
+          itbody.appendChild(tr);
+        });
+      }
+
+      // Erken uyarılar
+      const wEl = document.getElementById("threats-warnings"); wEl.innerHTML = "";
+      const warnings = (preds && preds.warnings) || [];
+      document.getElementById("threats-warn-cnt").textContent = warnings.length + " uyarı";
+      if (!warnings.length) {
+        wEl.innerHTML = '<div style="color:var(--dim2);font-family:JetBrains Mono,monospace;font-size:.63rem;padding:.5rem 0">Aktif erken uyarı yok — CTI Agent çalıştırıp veri toplayın</div>';
+      } else {
+        warnings.forEach(w => {
+          const div = document.createElement("div"); div.className = `warn-card ${w.severity}`;
+          const ttps = (w.ttps || []).map(t => `<span class="warn-ttp">${t}</span>`).join("");
+          div.innerHTML = `<div class="warn-card-head"><span class="warn-sev">${w.severity}</span><span class="warn-rule">${w.rule}</span></div><div class="warn-msg">${w.message}</div><div class="warn-ttps">${ttps}</div>`;
+          wEl.appendChild(div);
+        });
+      }
+    }
+
+    // =============================================================================
+    // Campaigns page
+    // =============================================================================
+    async function loadCampaigns() {
+      const d = await api("/api/campaigns"); if (!d) return;
+      document.getElementById("camps-sub").textContent = `${d.length} campaigns tracked`;
+      const grid = document.getElementById("camps-grid"); grid.innerHTML = "";
+      d.forEach((c, i) => {
+        const col = CAMP_COLORS[i % 6];
+        const div = document.createElement("div"); div.className = "panel";
+        div.style.borderColor = col + "30";
+        const ttpsHtml = (c.top_ttps || []).map(t => `<span style="font-family:'JetBrains Mono',monospace;font-size:.54rem;background:#ffffff10;border-radius:3px;padding:1px 5px;color:var(--text2)">${t}</span>`).join("");
+        const chain = (c.top_ttps || []).slice(0, 5).map(t => `<span class="kc-node ${phaseCls("execution")}" style="font-size:.52rem">${t}</span>`).join('<span class="kc-arr">→</span>');
+        div.innerHTML = `<div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem"><div style="width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 7px ${col}60"></div><div style="font-size:.82rem;font-weight:700">${c.name}</div><span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--dim2)">${c.pages} pages</span></div><div style="display:flex;gap:1.2rem;margin-bottom:.6rem"><div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim2)">IoCs: <b style="color:var(--text)">${c.ioc_cnt || 0}</b></div><div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim2)">TTPs: <b style="color:var(--text)">${c.ttp_cnt || 0}</b></div><div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim2)">Last: <b style="color:var(--text)">${String(c.last_seen || "—").slice(0, 10)}</b></div></div><div class="kc-chain" style="flex-wrap:wrap;gap:.2rem">${chain}</div>`;
+        grid.appendChild(div);
+      });
+    }
+
+    // =============================================================================
+    // IoCs page
+    // =============================================================================
+    async function loadIoCs() {
+      const search = document.getElementById("ioc-search").value;
+      const type = document.getElementById("ioc-type").value;
+      const minRisk = parseFloat(document.getElementById("ioc-risk").value) || 0;
+      let url = `/api/iocs?limit=200&min_risk=${minRisk}`;
+      if (type) url += `&type=${type}`;
+      if (search) url += `&search=${encodeURIComponent(search)}`;
+      const d = await api(url); if (!d) return;
+      document.getElementById("ioc-count-txt").textContent = `${d.length} results`;
+      const tbody = document.getElementById("iocs-tbody"); tbody.innerHTML = "";
+      d.forEach(r => {
+        const sc = Math.round((r.risk_score || 0) * 100);
+        const ttps = (r.ttps || []).map(t => `<span style="font-family:'JetBrains Mono',monospace;font-size:.52rem;color:var(--accent)">${t}</span>`).join(" ");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><span class="tb2 ${typeCls(r.type)}">${typeLabel(r.type)}</span></td><td class="iv" title="${r.value}">${r.value}</td><td><span class="rdot" style="background:${riskColor(r.risk_score)}"></span>${sc}</td><td>${ttps || "—"}</td><td>${r.country || "—"}</td><td>${String(r.first_seen || "—").slice(0, 10)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =============================================================================
+    // TTP Explorer
+    // =============================================================================
+    async function loadTTP() {
+      const d = await api("/api/ttp_explorer"); if (!d) return;
+      document.getElementById("ttp-sub").textContent = `${d.length} teknik veritabanında · MITRE ATT&CK referanslı`;
+      const tbody = document.getElementById("ttp-tbody"); tbody.innerHTML = "";
+      d.forEach(r => {
+        const tr = document.createElement("tr");
+        // MITRE link + phase badge + page sayısı + IoC sayısı
+        tr.innerHTML = `<td><a href="https://attack.mitre.org/techniques/${(r.ttp_id || "").replace(".", "/")}" target="_blank" style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.62rem;text-decoration:none">${r.ttp_id} ↗</a></td><td style="color:var(--text);font-weight:600">${r.name || "—"}</td><td><span class="phase-b ${phaseCls(r.phase)}">${phaseLabel(r.phase)}</span></td><td style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text2)">${r.page_cnt || 0}</td><td style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text2)">${r.ioc_cnt || 0}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =============================================================================
+    // Rule Center
+    // =============================================================================
+    async function loadRules() {
+      const typeF = document.getElementById("rule-type").value;
+      const levelF = document.getElementById("rule-level").value;
+      const d = await api("/api/rules"); if (!d) return;
+      document.getElementById("nb-rules").textContent = d.length;
+      let rows = d;
+      if (typeF) rows = rows.filter(r => r.type === typeF);
+      if (levelF) rows = rows.filter(r => r.level === levelF);
+      const cnt = document.getElementById("rule-count-txt");
+      if (cnt) cnt.textContent = rows.length + " rule";
+      const tbody = document.getElementById("rules-tbody"); tbody.innerHTML = "";
+      rows.forEach(r => {
+        const confColor = r.confidence >= 0.8 ? "var(--green)" : r.confidence >= 0.6 ? "var(--yellow)" : "var(--orange)";
+        const levelColor = r.level === "critical" ? "var(--red)" : r.level === "high" ? "var(--orange)" : "var(--yellow)";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><span class="tb2 ${r.type === "sigma" ? "ip" : "hash"}">${(r.type || "").toUpperCase()}</span></td><td style="color:var(--text)">${r.title || "—"}</td><td style="color:${levelColor};font-family:'JetBrains Mono',monospace;font-size:.6rem">${(r.level || "").toUpperCase()}</td><td style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--accent)">${(r.ttp_ids || []).join(", ")}</td><td>${r.family || "—"}</td><td style="color:${confColor};font-family:'JetBrains Mono',monospace;font-size:.6rem">${Math.round((r.confidence || 0) * 100)}%</td><td style="font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--dim2)">${String(r.created_at || "—").slice(0, 10)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =============================================================================
+    // Predictions page
+    // =============================================================================
+    async function loadPredictions() {
+      const d = await api("/api/risk_prediction");
+      if (!d) return;
+      // Kill chain progress
+      const kc = d.kc_progress || 0;
+      document.getElementById("kc-prog-badge").textContent = Math.round(kc * 100) + "%";
+      document.getElementById("kc-prog-bar").style.width = Math.round(kc * 100) + "%";
+      document.getElementById("kc-prog-txt").textContent = `Active TTPs: ${d.active_ttp_count || 0} · Kill chain ${Math.round(kc * 100)}% complete`;
+      // Early warnings
+      const wl = document.getElementById("warnings-list"); wl.innerHTML = "";
+      document.getElementById("warn-cnt").textContent = (d.warnings || []).length;
+      if (!d.warnings || !d.warnings.length) { wl.innerHTML = '<div style="color:var(--dim2);font-family:JetBrains Mono,monospace;font-size:.62rem">No active warnings — run CTI Agent to collect data</div>'; }
+      else {
+        d.warnings.forEach(w => {
+          const div = document.createElement("div"); div.className = `warn-card ${w.severity}`;
+          const ttpsHtml = (w.ttps || []).map(t => `<span class="warn-ttp">${t}</span>`).join("");
+          div.innerHTML = `<div class="warn-card-head"><span class="warn-sev">${w.severity}</span><span class="warn-rule">${w.rule}</span></div><div class="warn-msg">${w.message}</div><div class="warn-ttps">${ttpsHtml}</div>`;
+          wl.appendChild(div);
+        });
+      }
+      // Predictions
+      const pd = await api("/api/predictions");
+      const pf = document.getElementById("pred-row-full"); pf.innerHTML = "";
+      if (pd && pd.length) {
+        pd.forEach(p => {
+          const pct = Math.round((p.probability || 0) * 100);
+          const div = document.createElement("div"); div.className = "panel"; div.style.marginBottom = "0";
+          div.innerHTML = `<div style="display:flex;align-items:center;gap:.7rem"><div style="font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:700;color:var(--accent);min-width:65px">${p.ttp}</div><div style="flex:1"><div style="font-size:.72rem;color:var(--text);margin-bottom:.25rem">${TTP_NAMES[p.ttp] || p.phase || "Unknown"}</div><div class="pred-bar" style="margin:0"><div class="pred-bar-f" style="width:${pct}%"></div></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text2);min-width:40px;text-align:right">${pct}%</div></div><div style="font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--dim2);margin-top:.3rem">${p.explanation || ""}</div>`;
+          pf.appendChild(div);
+        });
+      }
+      // Risk table
+      const rt = document.getElementById("risk-tbody"); rt.innerHTML = "";
+      (d.risk_results || []).forEach(r => {
+        const sc = Math.round((r.risk_score || 0) * 100);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="iv" title="${r.value}">${r.value}</td><td><span class="tb2 ${typeCls(r.ioc_type || r.type)}">${typeLabel(r.ioc_type || r.type)}</span></td><td><span class="rdot" style="background:${riskColor(r.risk_score)}"></span>${sc}</td><td style="color:${riskColor(r.risk_score)};font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700">${r.risk_level || riskLevel(r.risk_score)}</td><td style="font-family:'JetBrains Mono',monospace;font-size:.56rem;color:var(--accent)">${(r.ttps || []).join(", ") || "—"}</td>`;
+        rt.appendChild(tr);
+      });
+    }
+
+    // =============================================================================
+    // Alerts page
+    // =============================================================================
+    async function loadAlerts() {
+      const thresh = parseFloat(document.getElementById("alert-thresh").value) || 0.65;
+      const d = await api(`/api/alerts?threshold=${thresh}`); if (!d) return;
+      document.getElementById("alerts-sub").textContent = `${d.length} alerts · threshold ≥ ${thresh}`;
+      document.getElementById("alerts-count-txt").textContent = d.length + " alerts";
+      const el = document.getElementById("alerts-full-list"); el.innerHTML = "";
+      d.forEach(r => {
+        const sc = Math.round((r.risk_score || 0) * 100);
+        const ttpsHtml = (r.ttps || []).map(t => `<span style="font-family:'JetBrains Mono',monospace;font-size:.54rem;color:var(--accent);background:#00d4ff10;border-radius:3px;padding:1px 5px">${t}</span>`).join(" ");
+        const div = document.createElement("div"); div.className = "al-item"; div.style.padding = ".5rem";
+        div.innerHTML = `<div class="risk-b ${sc >= 85 ? "crit" : ""}">${sc >= 85 ? "CRIT" : "HIGH"}</div><div class="al-info"><div class="al-val">${r.value}</div><div class="al-meta" style="margin-top:.2rem">${typeLabel(r.type)} · ${r.country || "—"} · Seen: ${String(r.first_seen || "—").slice(0, 10)}</div><div style="margin-top:.3rem">${ttpsHtml}</div></div><div class="al-score"><b>${sc}</b>Risk</div>`;
+        el.appendChild(div);
+      });
+    }
+
+    // =============================================================================
+    // LLM Analyst
+    // =============================================================================
+    let _chatHistory = [];
+
+    function chatKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); } }
+
+    function askSugg(el) {
+      document.getElementById("chat-input").value = el.textContent;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById("chat-input");
+      const msg = input.value.trim(); if (!msg) return;
+      const send = document.getElementById("chat-send");
+      input.value = ""; send.disabled = true;
+      appendMsg("user", msg);
+      _chatHistory.push({ role: "user", content: msg });
+      appendMsg("assistant", "<em class='thinking'>Thinking…</em>", true);
+      const d = await api("/api/analyst/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: msg, history: _chatHistory.slice(-10) }) });
+      const msgs = document.getElementById("chat-messages");
+      msgs.lastChild.remove();
+      const resp = d ? d.response : "LLM bağlantı hatası.";
+      appendMsg("assistant", renderMd(resp));
+      _chatHistory.push({ role: "assistant", content: resp });
+      send.disabled = false; input.focus();
+    }
+
+    function appendMsg(role, html, raw = false) {
+      const msgs = document.getElementById("chat-messages");
+      const div = document.createElement("div"); div.className = `chat-msg ${role}`;
+      div.innerHTML = html; msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    // =============================================================================
+    // CTI Agent
+    // =============================================================================
+    document.querySelectorAll(".src-cb").forEach(el => {
+      el.addEventListener("click", () => el.classList.toggle("sel"));
+    });
+    document.querySelectorAll(".mode-opt").forEach(el => {
+      el.addEventListener("click", () => {
+        document.querySelectorAll(".mode-opt").forEach(x => x.classList.remove("sel"));
+        el.classList.add("sel");
+        const banner = document.getElementById("manual-banner");
+        if (banner) banner.style.display = el.dataset.mode === "manual" ? "block" : "none";
+      });
+    });
+
+    function agTab(t) {
+      document.getElementById("ag-log").style.display = t === "log" ? "block" : "none";
+      document.getElementById("ag-report").style.display = t === "report" ? "block" : "none";
+      document.getElementById("tab-log").classList.toggle("active", t === "log");
+      document.getElementById("tab-rep").classList.toggle("active", t === "report");
+    }
+
+    let _progT = null;
+    function startProg() { let p = 0; _progT = setInterval(() => { p = Math.min(p + Math.random() * 2, 90); document.getElementById("ag-prog").style.width = p + "%"; }, 400); }
+    function endProg() { clearInterval(_progT); document.getElementById("ag-prog").style.width = "100%"; setTimeout(() => { document.getElementById("ag-prog").style.width = "0%"; }, 1500); }
+
+    function appendLog(msg) {
+      const log = document.getElementById("ag-log");
+      const div = document.createElement("div"); div.className = "log-line" + (msg.includes("✅") || msg.includes("OK") ? " ok" : msg.includes("⚠️") ? " warn" : msg.includes("❌") ? " err" : msg.includes("🔍") || msg.includes("→") ? " info" : "");
+      div.textContent = msg; log.appendChild(div); log.scrollTop = log.scrollHeight;
+    }
+
+    async function initAgent() {
+      const d = await api("/api/summary");
+      const el = document.getElementById("neo4j-ag");
+      if (d && d.neo4j_connected) {
+        el.innerHTML = `🗃️ Neo4j: <span style="color:var(--green)">✅ bağlı · ${d.total_iocs} IoC</span>`;
+      } else {
+        el.innerHTML = '🗃️ Neo4j: <span style="color:var(--yellow)">⚠️ bağlanamadı</span>';
+      }
+    }
+
+    async function startAnalysis() {
+      const sources = [...document.querySelectorAll(".src-cb.sel")].map(el => el.dataset.src);
+      if (!sources.length) { appendLog("⚠️ En az bir kaynak seçin!"); return; }
+      const selMode = document.querySelector(".mode-opt.sel")?.dataset.mode || "api";
+      const apiOnly = selMode === "api";
+      const manualMode = selMode === "manual";
+      document.getElementById("ag-log").innerHTML = "";
+      document.getElementById("ag-report").innerHTML = "";
+      agTab("log");
+      appendLog("🚀 Analiz başlatılıyor — kaynaklar: " + sources.join(", "));
+      document.getElementById("start-btn").disabled = true;
+      document.getElementById("ag-st").textContent = "Running…";
+      startProg();
+      try {
+        const resp = await fetch("/api/agent/run", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sources, api_only: apiOnly, manual_mode: manualMode, extra_text: document.getElementById("extra-txt").value,
+            do_stix: document.getElementById("do-stix").checked, do_neo4j: document.getElementById("do-neo4j").checked
+          })
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const reader = resp.body.getReader(); const dec = new TextDecoder(); let buf = "";
+        while (true) {
+          const { done, value } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop();
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const raw = line.slice(5).trim(); if (!raw) continue;
+            try {
+              const evt = JSON.parse(raw);
+              if (evt.type === "log") {
+                appendLog(evt.msg);
+                document.getElementById("ag-st").textContent = (evt.status || "") + (evt.site ? " · " + evt.site : "");
+                document.getElementById("c-ip").textContent = evt.ioc_counts?.ip || evt.ioc_counts?.IP || 0;
+                document.getElementById("c-dom").textContent = evt.ioc_counts?.domain || evt.ioc_counts?.Domain || 0;
+                document.getElementById("c-hash").textContent = evt.ioc_counts?.hash || evt.ioc_counts?.Hash || 0;
+                document.getElementById("c-url").textContent = evt.ioc_counts?.url || evt.ioc_counts?.URL || 0;
+                document.getElementById("c-ttp").textContent = evt.ttps || 0;
+              } else if (evt.type === "report") {
+                document.getElementById("ag-report").innerHTML = renderMd(evt.content);
+                agTab("report"); appendLog("✅ Rapor hazır.");
+              } else if (evt.type === "error") { appendLog("❌ " + evt.msg); }
+            } catch (e) { }
+          }
+        }
+        await loadOverview();
+      } catch (e) { appendLog("❌ Hata: " + e.message); }
+      finally { document.getElementById("start-btn").disabled = false; document.getElementById("ag-st").textContent = "Done"; endProg(); }
+    }
+
+    // =============================================================================
+    // Init
+    // =============================================================================
+    // ── LLM Status ───────────────────────────────────────────────────────────────
+    async function loadLLMStatus() {
+      const d = await api("/api/llm/status");
+      if (!d) return;
+      ["gemini", "groq", "openrouter"].forEach(p => {
+        const pill = document.getElementById("pill-" + p);
+        if (!pill) return;
+        if (d[p]) { pill.classList.add("active"); pill.classList.remove("inactive"); }
+        else { pill.classList.add("inactive"); pill.classList.remove("active", "winner"); }
+      });
+      const el = document.getElementById("llm-winner-info");
+      if (el) el.textContent = d.count > 0 ? `${d.count}/3 provider aktif · paralel calisyor` : "API key bulunamadi";
+    }
+
+    function highlightWinner(winner) {
+      document.querySelectorAll(".llm-pill").forEach(p => {
+        p.classList.remove("winner");
+        if (p.dataset && p.dataset.name === winner) p.classList.add("winner");
+      });
+      const el = document.getElementById("llm-winner-info");
+      if (el) el.textContent = "En iyi: " + winner;
+      setTimeout(() => document.querySelectorAll(".llm-pill").forEach(p => p.classList.remove("winner")), 8000);
+    }
+
+    (async () => {
+      await loadOverview();
+      setInterval(loadSummary, 60000);
+      initAgent();
+      loadLLMStatus();
+    })();
+  </script>
+</body>
+
+</html>
