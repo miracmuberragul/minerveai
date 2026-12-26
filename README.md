@@ -70,3 +70,6 @@ python main.py
 | `GET /api/trend` | IoC trend verisi |
 | `GET /api/iocs` | Tüm IoC'lar |
 | `GET /api/threats` | Aktif tehditler |
+
+
+IEEEExplore: https://ieeexplore.ieee.org/document/11647893
